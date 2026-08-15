@@ -48,6 +48,12 @@ The weather integration follows the measured lance-graph weather arc rather than
 - transient GPU perturbations remain scratch state until the user deliberately publishes a scenario artifact;
 - spatial key layout and quantisation remain evidence-driven. Morton, alternate directional encodings, or additional lanes must win measured gates before replacing shipped representations.
 
+### Performance scale already demonstrated upstream
+
+Do not read the durable-graph boundary as implying a serial or low-throughput graph engine. The existing lance-graph SoA path has an operator-measured **64k-thought parallel run at about 125 ms compute and about 233 ms write**, with the write itself parallelized. That is the measured fast-path scale, not a proposed target.
+
+For the much denser spatial carrier, the current working estimate is **about 8 seconds for ~1 million HHTL/helix SoA elements**. Treat that number as an estimate until reproduced by the same benchmark discipline used for the 64k path. In particular, `weathernext-rs` must distinguish measured throughput from extrapolated full-grid cost rather than flattening both into one “graph is slow/fast” claim.
+
 ## What the GPU owns
 
 The renderer is a first-class compute client, not a JSON animation layer. The intended path is Rust → wgpu → native/WebGPU, with WASM as a browser target.
