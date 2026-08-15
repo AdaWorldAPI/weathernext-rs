@@ -50,6 +50,34 @@ Current measured/planned shape from the lance-graph weather arc:
 
 Do not copy these numbers into API constants without importing/validating the actual lance-graph contract. This document records alignment, not a forked schema definition.
 
+### 3.1 Throughput scale: measured fast path vs full-grid estimate
+
+The substrate is not being treated as a serial semantic store. The existing SoA thought path has an operator-measured parallel benchmark at the 64k scale:
+
+```text
+64k SoA thoughts
+  compute: ~125 ms
+  write:   ~233 ms, parallelized
+```
+
+These figures are the measured fast-path anchor and should be used when discussing current lance-graph parallelism.
+
+The denser HHTL/helix spatial path is a different scale and workload. The present working estimate is:
+
+```text
+~1,000,000 HHTL/helix SoA elements
+  total: ~8 s
+```
+
+That ~8 s number is **not yet promoted to the same evidence grade** as the 64k benchmark. It is a planning estimate until reproduced under a pinned fixture/hardware/runtime and split into comparable compute/write phases.
+
+Consequences for `weathernext-rs`:
+
+1. do not describe 64k as a capacity ceiling; it is a demonstrated parallel operating point;
+2. do not extrapolate 125/233 ms linearly to one million HHTL elements without measuring the changed locality/layout workload;
+3. full-grid weather experiments should report compute and write separately, plus whether they overlap;
+4. a renderer or inference path may keep dense tensor work outside durable publication even when the graph substrate itself has ample parallelism.
+
 ## 4. ClassView is the semantic ABI
 
 A payload byte is not self-describing weather.
